@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trajectoire</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B0F1A">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trajectoire">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F6; --bg-row:#E4E9F1; --text:#1B2433; --text-muted:#5B6679;
+  --accent:#C98A2B; --border:#D4DAE3; --danger:#B14A3F;
+  --panel-bg:transparent; --panel-blur:0px; --panel-border:transparent;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B0F1A; --bg-row:#121726; --text:#EDEFF5; --text-muted:#8B93A7;
+    --accent:#E8B157; --border:#232A3D; --danger:#D98A7D;
+    --panel-bg:rgba(18,23,38,0.55); --panel-blur:22px; --panel-border:rgba(255,255,255,0.08);
+    color-scheme:dark;
+  }
+  :root:not([data-theme="light"]) body{background-image:radial-gradient(circle at 20% 15%, rgba(232,177,87,0.16), transparent 45%), radial-gradient(circle at 85% 80%, rgba(90,110,180,0.22), transparent 50%);}
+}
+:root[data-theme="dark"]{
+  --bg:#0B0F1A; --bg-row:#121726; --text:#EDEFF5; --text-muted:#8B93A7;
+  --accent:#E8B157; --border:#232A3D; --danger:#D98A7D;
+  --panel-bg:rgba(18,23,38,0.55); --panel-blur:22px; --panel-border:rgba(255,255,255,0.08);
+  color-scheme:dark;
+}
+:root[data-theme="dark"] body{background-image:radial-gradient(circle at 20% 15%, rgba(232,177,87,0.16), transparent 45%), radial-gradient(circle at 85% 80%, rgba(90,110,180,0.22), transparent 50%);}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  min-height:100%; display:flex; justify-content:center; padding:32px 18px 60px;
+}
+.wrap{width:100%; max-width:440px; background:var(--panel-bg); backdrop-filter:blur(var(--panel-blur)) saturate(150%); -webkit-backdrop-filter:blur(var(--panel-blur)) saturate(150%); border:1px solid var(--panel-border); border-radius:22px; padding:26px 20px;}
+.date{text-align:center; color:var(--text-muted); font-size:13px; letter-spacing:.02em; margin-bottom:4px; text-transform:capitalize;}
+.quote{text-align:center; font-style:italic; color:var(--text-muted); font-size:13px; margin-bottom:16px;}
+h1{font-family:'Fraunces',Georgia,'Times New Roman',serif; font-weight:600; text-align:center; font-size:27px; margin:0 0 18px;}
+.tabs{display:flex; gap:6px; margin-bottom:20px;}
+.tab-btn{flex:1; background:var(--bg-row); border:1px solid var(--border); color:var(--text-muted); font-size:12.5px; padding:9px 4px; border-radius:8px; cursor:pointer;}
+.tab-btn.active{background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:600;}
+.countdown{text-align:center; color:var(--text-muted); font-size:14px; margin-bottom:12px;}
+.timebar{width:100%; height:6px; background:var(--border); border-radius:3px; overflow:hidden; margin-bottom:6px;}
+.timebar-fill{height:100%; background:var(--accent); width:0%; position:relative; overflow:hidden; transition:width .6s ease;}
+.timebar-fill::after{content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent); transform:translateX(-100%); animation:shimmer 2.2s ease-in-out infinite;}
+@keyframes shimmer{0%{transform:translateX(-100%);}60%{transform:translateX(100%);}100%{transform:translateX(100%);}}
+.timebar-label{text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:18px;}
+.ring-zone{display:flex; flex-direction:column; align-items:center; margin-bottom:18px;}
+svg.ring{width:148px; height:148px;}
+svg.ring circle.track{stroke:var(--border);}
+svg.ring circle.fg{stroke:var(--accent); transition:stroke-dashoffset .25s ease;}
+.ring-pct{fill:var(--text); font-family:'Fraunces',Georgia,serif; font-size:28px; font-weight:600;}
+.streak{margin-top:10px; font-size:14px; color:var(--text-muted);}
+.streak b{color:var(--accent); font-weight:600;}
+.stats{text-align:center; font-size:13px; color:var(--text-muted); margin-top:6px;}
+.linkbtn{display:block; margin:16px auto 0; background:none; border:none; color:var(--accent); font-size:13px; cursor:pointer; text-decoration:underline; padding:4px;}
+.setup-label{font-size:13px; color:var(--text-muted); margin:16px 0 6px;}
+.field{width:100%; background:var(--bg-row); border:1px solid var(--border); border-radius:8px; padding:11px 12px; color:var(--text); font-size:15px;}
+.field:focus{outline:2px solid var(--accent); outline-offset:1px;}
+.hint{font-size:13px; color:var(--text-muted); margin:14px 0 4px; line-height:1.4;}
+.primary-btn{width:100%; margin-top:14px; background:var(--accent); color:var(--bg); border:none; border-radius:8px; padding:12px; font-size:15.5px; font-weight:600; cursor:pointer;}
+.section-title{font-size:13px; color:var(--text-muted); margin:4px 0 4px;}
+.date-banner{display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--bg-row); border:1px solid var(--border); border-radius:8px; padding:9px 12px; font-size:12.5px; color:var(--text-muted); margin-bottom:14px;}
+.date-banner button{background:none; border:none; color:var(--accent); font-size:12px; cursor:pointer; text-decoration:underline; flex:none;}
+ul.habits{list-style:none; margin:0; padding:0; border-top:1px solid var(--border);}
+li.habit{display:flex; align-items:center; gap:12px; padding:13px 2px; border-bottom:1px solid var(--border);}
+.box{width:21px; height:21px; border-radius:50%; border:1.5px solid var(--text-muted); flex:none; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+.box.checked{background:var(--accent); border-color:var(--accent);}
+.box.checked::after{content:""; width:7px; height:11px; border-right:2px solid var(--bg); border-bottom:2px solid var(--bg); transform:rotate(45deg) translate(-1px,-1px);}
+.label{flex:1; font-size:15.5px; cursor:pointer;}
+.label.checked{color:var(--text-muted); text-decoration:line-through; text-decoration-color:var(--border);}
+.del{background:none; border:none; color:var(--text-muted); font-size:17px; cursor:pointer; padding:4px 6px; opacity:.55; line-height:1;}
+.del:hover{opacity:1; color:var(--danger);}
+form.add{display:flex; gap:8px; margin-top:16px;}
+form.add input{flex:1; background:var(--bg-row); border:1px solid var(--border); border-radius:8px; padding:11px 12px; color:var(--text); font-size:15px;}
+form.add input:focus{outline:2px solid var(--accent); outline-offset:1px;}
+form.add button{background:var(--accent); color:var(--bg); border:none; border-radius:8px; padding:0 18px; font-size:15px; font-weight:600; cursor:pointer;}
+.empty{text-align:center; color:var(--text-muted); padding:24px 0; font-size:14px;}
+.cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:8px;}
+.cal-cell{aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:11px; border-radius:6px; background:var(--bg-row); color:var(--text-muted);}
+.cal-cell.cal-head-cell{background:transparent; font-size:10px; font-weight:600;}
+.cal-cell.cal-empty{background:transparent;}
+.cal-cell.cal-clickable{cursor:pointer;}
+.cal-cell.cal-perfect{background:var(--accent); color:var(--bg); font-weight:600;}
+.cal-cell.cal-today{text-decoration:underline; text-underline-offset:2px;}
+.cal-cell.cal-selected{box-shadow:inset 0 0 0 2px var(--accent);}
+.celebrate-msg{text-align:center; color:var(--accent); font-weight:600; font-size:14px; margin-top:10px; opacity:0; transform:scale(.85); transition:opacity .4s ease, transform .4s ease;}
+.celebrate-msg.show{opacity:1; transform:scale(1);}
+@keyframes ringPulse{0%{filter:drop-shadow(0 0 0 rgba(0,0,0,0));}50%{filter:drop-shadow(0 0 12px var(--accent));}100%{filter:drop-shadow(0 0 0 rgba(0,0,0,0));}}
+svg.ring.pulse{animation:ringPulse 1s ease;}
+.target-widget{position:fixed; right:calc(10px + env(safe-area-inset-right,0px)); top:50%; transform:translateY(-50%); z-index:5; pointer-events:none; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.25));}
+.target-widget svg{overflow:visible; display:block;}
+#arrowGroup{transform-origin:50px 50px;}
+#arrowGroup.fly{animation:arrowFly 2.4s ease-in-out;}
+@keyframes arrowFly{
+0%{transform:translate(-90px,-20px) rotate(-18deg); opacity:1;}
+16%{transform:translate(40px,-34px) rotate(14deg); opacity:1;}
+17%{transform:translate(40px,-34px) rotate(14deg); opacity:0;}
+17.5%{transform:translate(-90px,18px) rotate(16deg); opacity:0;}
+19%{opacity:1;}
+35%{transform:translate(40px,30px) rotate(-14deg); opacity:1;}
+36%{transform:translate(40px,30px) rotate(-14deg); opacity:0;}
+36.5%{transform:translate(-90px,0px) rotate(0deg); opacity:0;}
+40%{opacity:1;}
+68%{transform:translate(0px,0px) rotate(0deg); opacity:1;}
+100%{transform:translate(0px,0px) rotate(0deg); opacity:1;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="date" id="date"></div>
+  <div class="quote" id="quote"></div>
+
+  <div class="tabs">
+    <button class="tab-btn" data-tab="objectif" type="button">Objectif</button>
+    <button class="tab-btn" data-tab="today" type="button">Aujourd'hui</button>
+    <button class="tab-btn" data-tab="calendar" type="button">Calendrier</button>
+  </div>
+
+  <div class="tab-panel" id="panel-objectif">
+    <div id="goalSetup">
+      <h1>Nouvel objectif final</h1>
+      <div class="setup-label">Nom de l'objectif</div>
+      <input id="goalNameInput" class="field" type="text" placeholder="ex. Admission Canada" maxlength="60">
+      <div class="setup-label">Date de l'objectif</div>
+      <input id="goalDateInput" class="field" type="date">
+      <div class="hint">Tant que tu coches 100 % de tes objectifs quotidiens chaque jour jusqu’à cette date, tu avances droit vers ton objectif.</div>
+      <button id="startBtn" class="primary-btn" type="button">Commencer</button>
+    </div>
+    <div id="goalHeader" style="display:none;">
+      <h1 id="goalName"></h1>
+      <div class="countdown" id="countdown"></div>
+      <div class="timebar"><div class="timebar-fill" id="timeFill"></div></div>
+      <div class="timebar-label" id="timeLabel"></div>
+      <div class="stats" id="statsLine"></div>
+      <button id="editGoalBtn" class="linkbtn" type="button">Modifier l'objectif</button>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-today" style="display:none;">
+    <div class="ring-zone">
+      <svg class="ring" viewBox="0 0 120 120">
+        <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+        <circle id="ringFg" class="fg" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+        <text x="60" y="68" text-anchor="middle" class="ring-pct" id="ringText">0%</text>
+      </svg>
+      <div class="streak">Série en cours : <b id="streakVal">0</b> jour(s)</div>
+      <div class="celebrate-msg" id="celebrateMsg">Journée parfaite ! 🎉</div>
+    </div>
+    <div class="date-banner" id="dateBanner" style="display:none;">
+      <span id="dateBannerText"></span>
+      <button id="backTodayBtn" type="button">Revenir à aujourd'hui</button>
+    </div>
+    <div class="section-title">Objectifs quotidiens fixes</div>
+    <ul class="habits" id="list"></ul>
+    <div class="empty" id="emptyMsg" style="display:none;">Aucun point pour l’instant — ajoute ta première discipline ci-dessous.</div>
+    <form class="add" id="addForm">
+      <input id="addInput" type="text" placeholder="Ajouter un point quotidien" maxlength="60" autocomplete="off">
+      <button type="submit">Ajouter</button>
+    </form>
+  </div>
+
+  <div class="tab-panel" id="panel-calendar" style="display:none;">
+    <div class="section-title">Calendrier des jours parfaits</div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+</div>
+<div class="target-widget" id="targetWidget" aria-hidden="true">
+  <svg viewBox="0 0 100 100" width="56" height="56">
+    <circle cx="50" cy="50" r="46" fill="none" stroke="var(--border)" stroke-width="4"/>
+    <circle cx="50" cy="50" r="30" fill="none" stroke="var(--border)" stroke-width="4"/>
+    <circle cx="50" cy="50" r="14" fill="none" stroke="var(--accent)" stroke-width="4"/>
+    <circle cx="50" cy="50" r="4" fill="var(--accent)"/>
+    <g id="arrowGroup">
+      <polygon points="18,46 10,42 14,50 10,58 18,54" fill="var(--text)" opacity="0.7"/>
+      <line x1="18" y1="50" x2="44" y2="50" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+      <polygon points="44,44 56,50 44,56" fill="var(--text)"/>
+    </g>
+  </svg>
+</div>
+<script>
+(function(){
+  var MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  var DAYS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  var DEFAULT_HABITS = [
+    "Fajr","Lecture du Coran","Dart / Flutter (1h30)","Dhuhr",
+    "Révision du jour","Asr","Anglais (article + vocabulaire)",
+    "Maghrib","Sport","Isha","Gratitude / bilan du soir"
+  ];
+  var QUOTES = [
+    "Keep going, GOAT.","Dream don’t wait.","Un jour à la fois.",
+    "La discipline bat la motivation.","Chaque jour à 100 % te rapproche.",
+    "Ton futur se construit maintenant.","Petit pas, grande direction.","Fais-le, même fatigué."
+  ];
+
+  function todayStr(d){
+    d = d || new Date();
+    var y=d.getFullYear(), m=('0'+(d.getMonth()+1)).slice(-2), day=('0'+d.getDate()).slice(-2);
+    return y+'-'+m+'-'+day;
+  }
+  function parseDate(ds){
+    var p = ds.split('-');
+    var d = new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+    d.setHours(0,0,0,0);
+    return d;
+  }
+  function daysBetween(d1,d2){ return Math.round((d2-d1)/86400000); }
+  function load(key, fallback){
+    try{ var v=localStorage.getItem(key); return v?JSON.parse(v):fallback; }catch(e){ return fallback; }
+  }
+  function save(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+  }
+  function ensureDay(ds){ if(!history[ds]) history[ds]={}; return history[ds]; }
+
+  var habits = load('disc_habits', null);
+  if(!habits){
+    habits = DEFAULT_HABITS.map(function(n,i){ return {id:'h'+i+'_'+Date.now(), name:n}; });
+    save('disc_habits', habits);
+  }
+  var history = load('disc_history', {});
+  var goal = load('disc_goal', null);
+  var today = todayStr();
+  var selectedDate = today;
+
+  document.getElementById('goalDateInput').min = today;
+
+  function renderDate(){
+    var d = new Date();
+    document.getElementById('date').textContent = DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()];
+  }
+  function renderQuote(){
+    var d = new Date();
+    var start = new Date(d.getFullYear(),0,0);
+    var dayOfYear = Math.floor((d-start)/86400000);
+    document.getElementById('quote').textContent = QUOTES[dayOfYear % QUOTES.length];
+  }
+
+  function playArrow(){
+    var w = document.getElementById('targetWidget');
+    var g = document.getElementById('arrowGroup');
+    g.classList.remove('fly');
+    void w.offsetWidth;
+    g.classList.add('fly');
+  }
+  function showTab(name){
+    document.getElementById('panel-objectif').style.display = name==='objectif'?'block':'none';
+    document.getElementById('panel-today').style.display = name==='today'?'block':'none';
+    document.getElementById('panel-calendar').style.display = name==='calendar'?'block':'none';
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.tab===name); });
+    playArrow();
+  }
+  document.querySelectorAll('.tab-btn').forEach(function(b){
+    b.addEventListener('click', function(){ showTab(b.dataset.tab); });
+  });
+
+  function showSetup(prefill){
+    if(prefill && goal){
+      document.getElementById('goalNameInput').value = goal.name;
+      document.getElementById('goalDateInput').value = goal.target;
+    }
+    document.getElementById('goalSetup').style.display='block';
+    document.getElementById('goalHeader').style.display='none';
+  }
+  function showMain(){
+    document.getElementById('goalSetup').style.display='none';
+    document.getElementById('goalHeader').style.display='block';
+  }
+
+  function computeStreak(){
+    if(habits.length===0) return 0;
+    var streak=0;
+    var cursor = new Date(); cursor.setHours(0,0,0,0);
+    cursor.setDate(cursor.getDate()-1);
+    while(true){
+      var ds = todayStr(cursor);
+      var day = history[ds];
+      if(day && habits.every(function(h){return day[h.id]===true;})){
+        streak++; cursor.setDate(cursor.getDate()-1);
+      } else break;
+    }
+    return streak;
+  }
+
+  function computeStats(){
+    var start = parseDate(goal.start);
+    var yesterday = new Date(); yesterday.setHours(0,0,0,0); yesterday.setDate(yesterday.getDate()-1);
+    var elapsed = Math.max(0, daysBetween(start, yesterday)+1);
+    var perfect = 0;
+    var cursor = new Date(start);
+    for(var i=0;i<elapsed;i++){
+      var ds = todayStr(cursor);
+      var day = history[ds];
+      if(day && habits.length && habits.every(function(h){return day[h.id]===true;})) perfect++;
+      cursor.setDate(cursor.getDate()+1);
+    }
+    return {perfect:perfect, elapsed:elapsed};
+  }
+
+  function renderGoalHeader(){
+    if(!goal) return;
+    document.getElementById('goalName').textContent = goal.name;
+    var target = parseDate(goal.target);
+    var now = new Date(); now.setHours(0,0,0,0);
+    var daysLeft = daysBetween(now, target);
+    var cd;
+    if(daysLeft>0) cd = 'J-'+daysLeft+' avant l’objectif';
+    else if(daysLeft===0) cd = 'C’est aujourd’hui !';
+    else cd = 'Date dépassée de '+Math.abs(daysLeft)+' j';
+    cd += ' · '+target.getDate()+' '+MONTHS[target.getMonth()]+' '+target.getFullYear();
+    document.getElementById('countdown').textContent = cd;
+    var start = parseDate(goal.start);
+    var total = daysBetween(start, target);
+    var elapsed = total>0 ? Math.min(Math.max(daysBetween(start, now),0), total) : 0;
+    var pct = total>0 ? Math.round(100*elapsed/total) : 100;
+    document.getElementById('timeFill').style.width = pct+'%';
+    document.getElementById('timeLabel').textContent = pct+'% du chemin parcouru';
+    var stats = computeStats();
+    document.getElementById('statsLine').textContent = stats.perfect+'/'+stats.elapsed+' jours parfaits depuis le début';
+  }
+
+  function renderCalendar(){
+    var grid = document.getElementById('calGrid');
+    grid.innerHTML='';
+    ['L','M','M','J','V','S','D'].forEach(function(l){
+      var c=document.createElement('div'); c.className='cal-cell cal-head-cell'; c.textContent=l; grid.appendChild(c);
+    });
+    var now = new Date();
+    var year=now.getFullYear(), month=now.getMonth();
+    var offset = (new Date(year,month,1).getDay()+6)%7;
+    var daysInMonth = new Date(year, month+1, 0).getDate();
+    for(var i=0;i<offset;i++){
+      var e=document.createElement('div'); e.className='cal-cell cal-empty'; grid.appendChild(e);
+    }
+    for(var d=1; d<=daysInMonth; d++){
+      var ds = year+'-'+('0'+(month+1)).slice(-2)+'-'+('0'+d).slice(-2);
+      var cell=document.createElement('div'); cell.className='cal-cell'; cell.textContent=d;
+      var day = history[ds];
+      if(day && habits.length && habits.every(function(h){return day[h.id]===true;})) cell.classList.add('cal-perfect');
+      if(d===now.getDate()) cell.classList.add('cal-today');
+      if(ds===selectedDate) cell.classList.add('cal-selected');
+      if(ds<=today){
+        cell.classList.add('cal-clickable');
+        cell.addEventListener('click', function(clickedDs){
+          return function(){ selectedDate = clickedDs; showTab('today'); render(); };
+        }(ds));
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  function render(){
+    var day = ensureDay(selectedDate);
+    var list = document.getElementById('list');
+    list.innerHTML='';
+    document.getElementById('emptyMsg').style.display = habits.length? 'none':'block';
+    var checkedCount=0;
+    habits.forEach(function(h){
+      var checked = day[h.id]===true;
+      if(checked) checkedCount++;
+      var li=document.createElement('li'); li.className='habit';
+      var box=document.createElement('div'); box.className='box'+(checked?' checked':'');
+      box.onclick=function(){ day[h.id]=!checked; save('disc_history',history); render(); };
+      var label=document.createElement('div'); label.className='label'+(checked?' checked':''); label.textContent=h.name;
+      label.onclick=box.onclick;
+      var del=document.createElement('button'); del.className='del'; del.textContent='×'; del.setAttribute('aria-label','Supprimer');
+      del.onclick=function(){ habits=habits.filter(function(x){return x.id!==h.id;}); save('disc_habits',habits); render(); };
+      li.appendChild(box); li.appendChild(label); li.appendChild(del);
+      list.appendChild(li);
+    });
+    var pct = habits.length ? Math.round(100*checkedCount/habits.length) : 0;
+    var circumference = 2*Math.PI*52;
+    var fg = document.getElementById('ringFg');
+    fg.setAttribute('stroke-dasharray', circumference);
+    fg.setAttribute('stroke-dashoffset', circumference*(1-pct/100));
+    document.getElementById('ringText').textContent = pct+'%';
+    document.getElementById('streakVal').textContent = computeStreak();
+
+    var banner = document.getElementById('dateBanner');
+    if(selectedDate!==today){
+      var sd = parseDate(selectedDate);
+      document.getElementById('dateBannerText').textContent = 'Tu modifies : '+DAYS[sd.getDay()]+' '+sd.getDate()+' '+MONTHS[sd.getMonth()];
+      banner.style.display='flex';
+    } else banner.style.display='none';
+
+    if(goal) renderGoalHeader();
+    renderCalendar();
+
+    var ringSvg = document.querySelector('svg.ring');
+    var celebrate = document.getElementById('celebrateMsg');
+    if(pct===100 && selectedDate===today){
+      celebrate.classList.add('show');
+      ringSvg.classList.remove('pulse'); void ringSvg.offsetWidth; ringSvg.classList.add('pulse');
+    } else {
+      celebrate.classList.remove('show');
+      ringSvg.classList.remove('pulse');
+    }
+  }
+
+  document.getElementById('backTodayBtn').addEventListener('click', function(){
+    selectedDate = today; render();
+  });
+
+  document.getElementById('startBtn').addEventListener('click', function(){
+    var name = document.getElementById('goalNameInput').value.trim();
+    var dateVal = document.getElementById('goalDateInput').value;
+    if(!name || !dateVal){ alert('Indique un nom et une date pour ton objectif.'); return; }
+    var start = (goal && goal.start) ? goal.start : today;
+    goal = {name:name, target:dateVal, start:start};
+    save('disc_goal', goal);
+    showMain();
+    showTab('today');
+    render();
+  });
+
+  document.getElementById('editGoalBtn').addEventListener('click', function(){
+    showSetup(true);
+  });
+
+  document.getElementById('addForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var input=document.getElementById('addInput');
+    var val=input.value.trim();
+    if(!val) return;
+    habits.push({id:'h_'+Date.now(), name:val});
+    save('disc_habits', habits);
+    input.value=''; render();
+  });
+
+  renderDate();
+  renderQuote();
+  if(goal){ showMain(); showTab('today'); } else { showSetup(false); showTab('objectif'); }
+  render();
+})();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
